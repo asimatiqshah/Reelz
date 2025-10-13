@@ -1,5 +1,5 @@
 import LottieView from "lottie-react-native";
-import { Alert, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";
 import CustomSafeAreaView from "../components/global/CustomSafeAreaView";
 import { RFValue } from "react-native-responsive-fontsize";
 import CustomText from "../components/global/CustomText";
@@ -10,27 +10,33 @@ import SocialButtonHorizontal from "../components/global/SocialButtonHorizontal"
 //GOOGLE IMPORT
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { navigationRef } from "../navigation/NavigationUtil";
+import { useState } from "react";
+// import Config from "react-native-config";
 
 
 const LoginScreen = () => {
 
+    const [isLoading, setIsLoading] = useState(false);
 
-    const googleSignInHandler = async() => {
-        
+    const googleSignInHandler = async () => {
+
         //Configuration
         GoogleSignin.configure({
-            webClientId: '271051461797-d3cij8u3vvme92q1304nqp2clj4ftvjn.apps.googleusercontent.com', // client ID of type WEB for your server. Required to get the `idToken` on the user object, and for offline access.
+            webClientId: '430408708075-9nj2pp53ffcf17v9crt7eipkc76a7mr6.apps.googleusercontent.com', // client ID of type WEB for your server. Required to get the `idToken` on the user object, and for offline access.
             offlineAccess: false, // if you want to access Google API on behalf of the user FROM YOUR SERVER
-            scopes: ['email', 'profile']
         });
 
         try {
+            setIsLoading(true);
             await GoogleSignin.hasPlayServices();
             const response = await GoogleSignin.signIn();
             console.log(response);
-            Alert.alert('Google Login Success');
+            response.type == 'success' && Alert.alert('Google Login Success');
         } catch (error) {
             console.log("Google Sign-In Error:", error);
+        }
+        finally {
+            setIsLoading(false);
         }
 
     }
@@ -57,7 +63,13 @@ const LoginScreen = () => {
                 />
             </View>
             <CustomText variant="h6">Rewarding Every Moment for Creators and Viewers.</CustomText>
-            <SocialButtonHorizontal text="Continue with Google" textColor="black" backgroundColor="white" onPress={googleSignInHandler} />
+
+            {
+                isLoading == false ?
+                    <SocialButtonHorizontal text="Continue with Google" textColor="black" backgroundColor="white" onPress={googleSignInHandler} />
+                    :
+                    <ActivityIndicator style={{marginTop:10}} size="large" color="white" />
+            }
         </CustomSafeAreaView>
     )
 }
